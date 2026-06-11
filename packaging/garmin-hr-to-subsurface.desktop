@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Garmin HR to Subsurface
+Comment=Inject Garmin Connect heart-rate data into a Subsurface dive log
+Exec=garmin-hr-to-subsurface
+Icon=garmin-hr-to-subsurface
+Categories=Utility;
+Terminal=true

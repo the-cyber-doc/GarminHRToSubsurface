@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "garmin-hr-to-subsurface"
+version = "0.1.0"
+description = "Inject Garmin Connect heart-rate data into a Subsurface dive log."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "the-cyber-doc" }]
+keywords = ["subsurface", "garmin", "diving", "heart-rate", "scuba"]
+dependencies = [
+    "fitparse>=1.2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "fit-tool>=0.9.15",
+]
+
+[project.scripts]
+garmin-hr-to-subsurface = "garmin_hr_to_subsurface.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["garmin_hr_to_subsurface*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=garmin_hr_to_subsurface --cov-report=term-missing --cov-fail-under=80"
+
+[tool.coverage.run]
+omit = ["garmin_hr_to_subsurface/__main__.py"]

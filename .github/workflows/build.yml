@@ -1,0 +1,94 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # 1. Run the test suite (must pass before any artefact is built).
+  # ---------------------------------------------------------------------------
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+          pip install -e .
+      - name: Run tests (fails build under 80% coverage)
+        run: pytest
+
+  # ---------------------------------------------------------------------------
+  # 2a. Build the Linux AppImage (only if tests pass).
+  # ---------------------------------------------------------------------------
+  build-appimage:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install FUSE (needed by appimagetool)
+        run: sudo apt-get update && sudo apt-get install -y libfuse2 imagemagick
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+      - name: Build AppImage
+        run: bash packaging/build_appimage.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: garmin-hr-to-subsurface-AppImage
+          path: dist/*.AppImage
+
+  # ---------------------------------------------------------------------------
+  # 2b. Build the Windows .exe (only if tests pass).
+  # ---------------------------------------------------------------------------
+  build-exe:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+          pip install -e .
+      - name: Build .exe
+        run: >
+          pyinstaller --noconfirm --clean --onefile
+          --name garmin-hr-to-subsurface
+          --collect-submodules fitparse
+          packaging/main.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: garmin-hr-to-subsurface-exe
+          path: dist/*.exe
+
+  # ---------------------------------------------------------------------------
+  # 3. Attach artefacts to a GitHub Release when a tag is pushed.
+  # ---------------------------------------------------------------------------
+  release:
+    needs: [build-appimage, build-exe]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/**/*

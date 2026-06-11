@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+#
+# Build a self-contained AppImage for garmin-hr-to-subsurface.
+#
+# Produces ./dist/garmin-hr-to-subsurface-x86_64.AppImage
+#
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+APP=garmin-hr-to-subsurface
+ARCH="${ARCH:-x86_64}"
+
+# 1. Freeze the application into a single binary with PyInstaller.
+pip install --upgrade pyinstaller
+pip install -e .
+pyinstaller \
+  --noconfirm --clean --onefile \
+  --name "$APP" \
+  --collect-submodules fitparse \
+  packaging/main.py
+
+# 2. Lay out an AppDir.
+APPDIR="build/${APP}.AppDir"
+rm -rf "$APPDIR"
+mkdir -p "$APPDIR/usr/bin"
+cp "dist/$APP" "$APPDIR/usr/bin/$APP"
+cp "packaging/$APP.desktop" "$APPDIR/$APP.desktop"
+
+# Minimal placeholder icon (AppImage requires one to exist).
+ICON="$APPDIR/$APP.png"
+if command -v convert >/dev/null 2>&1; then
+  convert -size 64x64 xc:steelblue "$ICON"
+else
+  # 1x1 transparent PNG fallback.
+  printf '\x89PNG\r\n\x1a\n' > "$ICON"
+  base64 -d >> "$ICON" <<'EOF'
+AAAADUlIRFIAAAABAAAAAQgGAAAAH3RhTQAAAApJREFUeJxjYAAAAAIAAeIhvDMAAAAASUVORK5CYII=
+EOF
+fi
+
+cat > "$APPDIR/AppRun" <<EOF
+#!/bin/sh
+HERE="\$(dirname "\$(readlink -f "\$0")")"
+exec "\$HERE/usr/bin/$APP" "\$@"
+EOF
+chmod +x "$APPDIR/AppRun"
+
+# 3. Package with appimagetool.
+TOOL="build/appimagetool-${ARCH}.AppImage"
+if [ ! -x "$TOOL" ]; then
+  curl -fsSL -o "$TOOL" \
+    "https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-${ARCH}.AppImage"
+  chmod +x "$TOOL"
+fi
+
+mkdir -p dist
+ARCH="$ARCH" "$TOOL" --appimage-extract-and-run "$APPDIR" \
+  "dist/${APP}-${ARCH}.AppImage"
+
+echo "Built dist/${APP}-${ARCH}.AppImage"
