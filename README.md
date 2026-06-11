@@ -241,7 +241,3 @@ builds the AppImage and `.exe` if they pass.
 
 - [`fitparse`](https://pypi.org/project/fitparse/) ≥ 1.2.0 — reads Garmin `.fit`
   files.
-
-## License
-
-MIT
