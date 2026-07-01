@@ -12,10 +12,15 @@ cd "$ROOT"
 APP=garmin-hr-to-subsurface
 ARCH="${ARCH:-x86_64}"
 
+# Interpreter used to freeze the app. Override with PYTHON=... when building
+# inside an old-glibc container (e.g. manylinux2014's /opt/python/cp311-cp311)
+# so the resulting binary links against glibc 2.17 and runs on older systems.
+PYTHON="${PYTHON:-python}"
+
 # 1. Freeze the application into a single binary with PyInstaller.
-pip install --upgrade pyinstaller
-pip install -e .
-pyinstaller \
+"$PYTHON" -m pip install --upgrade pyinstaller
+"$PYTHON" -m pip install -e .
+"$PYTHON" -m PyInstaller \
   --noconfirm --clean --onefile \
   --name "$APP" \
   --collect-submodules fitparse \
