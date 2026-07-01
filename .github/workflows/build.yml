@@ -47,10 +47,16 @@ jobs:
       PBS_TARBALL: "cpython-3.11.15%2B20260623-x86_64-unknown-linux-gnu-install_only.tar.gz"
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0   # need full history + tags for `git describe`
+      - name: Derive version
+        id: version
+        run: echo "version=$(git describe --tags --always)" >> "$GITHUB_OUTPUT"
       - name: Build AppImage in manylinux2014 (glibc 2.17) container
         run: |
           docker run --rm -v "$PWD":/work -w /work \
             -e PBS_TAG -e PBS_TARBALL \
+            -e VERSION="${{ steps.version.outputs.version }}" \
             quay.io/pypa/manylinux2014_x86_64 bash -c '
               set -euo pipefail
               curl -fsSL -o /tmp/py.tgz \
@@ -60,7 +66,7 @@ jobs:
             '
       - uses: actions/upload-artifact@v4
         with:
-          name: garmin-hr-to-subsurface-AppImage
+          name: garmin-hr-to-subsurface-${{ steps.version.outputs.version }}-AppImage
           path: dist/*.AppImage
 
   # ---------------------------------------------------------------------------
@@ -71,6 +77,12 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0   # need full history + tags for `git describe`
+      - name: Derive version
+        id: version
+        shell: bash
+        run: echo "version=$(git describe --tags --always)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
@@ -82,12 +94,12 @@ jobs:
       - name: Build .exe
         run: >
           pyinstaller --noconfirm --clean --onefile
-          --name garmin-hr-to-subsurface
+          --name garmin-hr-to-subsurface-${{ steps.version.outputs.version }}
           --collect-submodules fitparse
           packaging/main.py
       - uses: actions/upload-artifact@v4
         with:
-          name: garmin-hr-to-subsurface-exe
+          name: garmin-hr-to-subsurface-${{ steps.version.outputs.version }}-exe
           path: dist/*.exe
 
   # ---------------------------------------------------------------------------

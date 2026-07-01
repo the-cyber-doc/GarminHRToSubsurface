@@ -12,6 +12,10 @@ cd "$ROOT"
 APP=garmin-hr-to-subsurface
 ARCH="${ARCH:-x86_64}"
 
+# Optional version (e.g. a release tag) embedded in the output filename.
+# When set, the AppImage is named "$APP-$VERSION-$ARCH.AppImage".
+VERSION="${VERSION:-}"
+
 # Interpreter used to freeze the app. Override with PYTHON=... when building
 # inside an old-glibc container (e.g. manylinux2014's /opt/python/cp311-cp311)
 # so the resulting binary links against glibc 2.17 and runs on older systems.
@@ -61,7 +65,11 @@ if [ ! -x "$TOOL" ]; then
 fi
 
 mkdir -p dist
-ARCH="$ARCH" "$TOOL" --appimage-extract-and-run "$APPDIR" \
-  "dist/${APP}-${ARCH}.AppImage"
+if [ -n "$VERSION" ]; then
+  OUT="dist/${APP}-${VERSION}-${ARCH}.AppImage"
+else
+  OUT="dist/${APP}-${ARCH}.AppImage"
+fi
+ARCH="$ARCH" "$TOOL" --appimage-extract-and-run "$APPDIR" "$OUT"
 
-echo "Built dist/${APP}-${ARCH}.AppImage"
+echo "Built $OUT"

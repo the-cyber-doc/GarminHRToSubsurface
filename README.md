@@ -128,13 +128,14 @@ them.
 ### Linux — AppImage
 
 1. Go to the [**Releases**](../../releases) page (or the **Actions** tab → latest
-   run → *Artifacts* for unreleased builds) and download
-   `garmin-hr-to-subsurface-x86_64.AppImage`.
-2. Make it executable and run it on your working folder:
+   run → *Artifacts* for unreleased builds) and download the AppImage. Its name
+   includes the version, e.g. `garmin-hr-to-subsurface-v1.0.1-x86_64.AppImage`.
+2. Make it executable and run it on your working folder (substitute the version
+   you downloaded):
 
    ```bash
-   chmod +x garmin-hr-to-subsurface-x86_64.AppImage
-   ./garmin-hr-to-subsurface-x86_64.AppImage ~/dives/2025-red-sea/
+   chmod +x garmin-hr-to-subsurface-v1.0.1-x86_64.AppImage
+   ./garmin-hr-to-subsurface-v1.0.1-x86_64.AppImage ~/dives/2025-red-sea/
    ```
 
    The AppImage is built against glibc 2.17 (CentOS 7), so it runs on any
@@ -142,12 +143,13 @@ them.
 
 ### Windows — .exe
 
-1. From [**Releases**](../../releases) (or **Actions** → *Artifacts*) download
-   `garmin-hr-to-subsurface.exe`.
-2. Open a terminal (PowerShell or `cmd`) and run it on your working folder:
+1. From [**Releases**](../../releases) (or **Actions** → *Artifacts*) download the
+   `.exe`. Its name includes the version, e.g. `garmin-hr-to-subsurface-v1.0.1.exe`.
+2. Open a terminal (PowerShell or `cmd`) and run it on your working folder
+   (substitute the version you downloaded):
 
    ```powershell
-   .\garmin-hr-to-subsurface.exe C:\dives\2025-red-sea\
+   .\garmin-hr-to-subsurface-v1.0.1.exe C:\dives\2025-red-sea\
    ```
 
    On first launch Windows SmartScreen may warn about an unrecognised app
@@ -234,6 +236,10 @@ bash packaging/build_appimage.sh
 # Windows .exe (run on Windows) -> dist/garmin-hr-to-subsurface.exe
 pyinstaller --onefile --name garmin-hr-to-subsurface packaging/main.py
 ```
+
+Set `VERSION=$(git describe --tags --always)` before the AppImage build to embed
+the version in the filename (`…-<version>-x86_64.AppImage`); CI does this for both
+artefacts automatically.
 
 The CI pipeline (`.github/workflows/build.yml`) runs the tests first and only
 builds the AppImage and `.exe` if they pass.
