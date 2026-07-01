@@ -137,6 +137,9 @@ them.
    ./garmin-hr-to-subsurface-x86_64.AppImage ~/dives/2025-red-sea/
    ```
 
+   The AppImage is built against glibc 2.17 (CentOS 7), so it runs on any
+   reasonably modern Linux distribution (glibc 2.17+).
+
 ### Windows — .exe
 
 1. From [**Releases**](../../releases) (or **Actions** → *Artifacts*) download
